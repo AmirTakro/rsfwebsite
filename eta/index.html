@@ -471,10 +471,7 @@
         { name: "آفریقای جنوبی (South Africa)", flag: "🇿🇦", tz: "Africa/Johannesburg", priority: 100 },
         { name: "اتریش (Austria)", flag: "🇦🇹", tz: "Europe/Vienna", priority: 100 },
         { name: "اسپانیایی (Spain)", flag: "🇪🇸", tz: "Europe/Madrid", priority: 100 },
-        { name: "استرالیا - آدلاید (Australia - Adelaide)", flag: "🇦🇺", tz: "Australia/Adelaide", priority: 100 },
-        { name: "استرالیا - پرث (Australia - Perth)", flag: "🇦🇺", tz: "Australia/Perth", priority: 100 },
         { name: "استرالیا - سیدنی (Australia - Sydney)", flag: "🇦🇺", tz: "Australia/Sydney", priority: 100 },
-        { name: "اسرائیل (Israel)", flag: "🇮🇱", tz: "Asia/Jerusalem", priority: 100 },
         { name: "امارات متحده عربی (United Arab Emirates)", flag: "🇦🇪", tz: "Asia/Dubai", priority: 100 },
         { name: "اوکراین (Ukraine)", flag: "🇺🇦", tz: "Europe/Kyiv", priority: 100 },
         { name: "ایرلند (Ireland)", flag: "🇮🇪", tz: "Europe/Dublin", priority: 100 },
@@ -611,7 +608,6 @@
     }
 
     function formatRemainingTime(ms) {
-        if (ms <= 0) return "منتشر شد!";
         const seconds = Math.floor((ms / 1000) % 60);
         const minutes = Math.floor((ms / (1000 * 60)) % 60);
         const hours = Math.floor((ms / (1000 * 60 * 60)) % 24);
@@ -650,8 +646,22 @@
         releaseIranEl.textContent = `به وقت ایران: ${formatIranTime(releaseEpoch)}`;
 
         const now = Date.now();
-        preloadCountdownEl.textContent = formatRemainingTime(preloadEpoch - now);
-        releaseCountdownEl.textContent = formatRemainingTime(releaseEpoch - now);
+        
+        const preloadDiff = preloadEpoch - now;
+        if (preloadDiff <= 0) {
+            preloadCountdownEl.textContent = "پیش‌دانلود شروع شد✅";
+            preloadCountdownEl.style.color = "#107C10";
+        } else {
+            preloadCountdownEl.textContent = formatRemainingTime(preloadDiff);
+        }
+
+        const releaseDiff = releaseEpoch - now;
+        if (releaseDiff <= 0) {
+            releaseCountdownEl.textContent = "به Vice City خوش آمدید🦩";
+            releaseCountdownEl.style.color = "#FF00EA";
+        } else {
+            releaseCountdownEl.textContent = formatRemainingTime(releaseDiff);
+        }
     }
 
     countrySelect.addEventListener('change', updateTimers);
@@ -686,7 +696,7 @@
             backgroundColor: null
         }).then(canvas => {
             const link = document.createElement('a');
-            link.download = 'gtavi-countdown-schedule.png';
+            link.download = 'gtavi-countdown-rockstarfans.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
         });
