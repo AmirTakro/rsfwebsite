@@ -47,13 +47,16 @@
 
     const map = L.map("map", {
       crs: L.CRS.Simple,
-      minZoom: 0,
-      maxZoom: 5
+      minZoom: 3,
+      maxZoom: 6
     });
 
     const CommaTileLayer = L.TileLayer.extend({
       getTileUrl: function(coords) {
-        return `./tiles/${coords.z},${coords.x},${coords.y}.jpg`;
+		if (coords.z !== 5 || coords.x < 0 || coords.y < 0) {
+			return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+		}
+        return `./tiles/5,${coords.x},${coords.y}.jpg`;
       }
     });
 
@@ -62,7 +65,7 @@
       noWrap: true
     }).addTo(map);
 
-    map.setView([0, 0], 2);
+    map.setView([4000, 4000], 2);
 
     function saveFound() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...found]));
