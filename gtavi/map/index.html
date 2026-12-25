@@ -33,13 +33,13 @@
         <button id="importBtn" type="button">Import JSON</button>
         <input id="importFile" type="file" accept=".json" style="display:none" />
       </div>
-      <button id="centerTilesBtn" type="button">رفتن به محدوده تایل‌ها (21, 0)</button>
+      <button id="centerTilesBtn" type="button">رفتن به محدوده (21, 0)</button>
     </div>
     <div id="list"></div>
     <div id="credits">منبع داده: GTADB / Leonida Atlas (CC BY 4.0) - نقشه غیررسمی کامیونیتی</div>
   </aside>
   <main id="map">
-    <div id="tileDebug">تایل‌های لودشده: <span id="tileOk">0</span> | خطا: <span id="tileErr">0</span></div>
+    <div id="tileDebug">تایل‌های لودشده: <span id="tileOk">0</span> | ردشده: <span id="tileSkip">0</span></div>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -49,53 +49,54 @@
     let allItems = [];
     let markers = new Map();
     let okCount = 0;
-    let errCount = 0;
+    let skipCount = 0;
 
     const TILE_SIZE = 256;
-    const MAX_TILE = 128;
+    const MIN_X = 0, MAX_X = 64;
+    const MIN_Y = 0, MAX_Y = 64;
 
     const map = L.map("map", {
       crs: L.CRS.Simple,
       minZoom: -3,
-      maxZoom: 3,
-      maxBounds: [[-MAX_TILE * TILE_SIZE, -16], [16, MAX_TILE * TILE_SIZE]],
-      maxBoundsViscosity: 1.0
+      maxZoom: 2
     });
 
-    const CommaTileLayer = L.TileLayer.extend({
-      getTileUrl: function(coords) {
+    const SafeTileLayer = L.GridLayer.extend({
+      createTile: function(coords, done) {
+        const img = document.createElement("img");
+        img.width = TILE_SIZE;
+        img.height = TILE_SIZE;
+        img.style.display = "block";
+
         const tx = coords.x;
         const ty = -coords.y;
-        if (tx < 0 || ty < 0 || tx > MAX_TILE || ty > MAX_TILE) {
-          return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+
+        if (tx < MIN_X || tx > MAX_X || ty < MIN_Y || ty > MAX_Y) {
+          skipCount++;
+          document.getElementById("tileSkip").textContent = skipCount;
+          done(null, img);
+          return img;
         }
-        return `./tiles/5,${tx},${ty}.jpg`;
+
+        img.onload = () => {
+          okCount++;
+          document.getElementById("tileOk").textContent = okCount;
+          done(null, img);
+        };
+        img.onerror = () => {
+          img.style.display = "none";
+          done(null, img);
+        };
+        img.src = `./tiles/5,${tx},${ty}.jpg`;
+        return img;
       }
     });
 
-    const tileLayer = new CommaTileLayer("", {
-      tileSize: TILE_SIZE,
-      noWrap: true,
-      keepBuffer: 1,
-      updateWhenZooming: false
-    });
-
-    tileLayer.on("tileload", () => {
-      okCount++;
-      document.getElementById("tileOk").textContent = okCount;
-    });
-
-    tileLayer.on("tileerror", (e) => {
-      errCount++;
-      document.getElementById("tileErr").textContent = errCount;
-      e.tile.style.display = "none";
-    });
-
-    tileLayer.addTo(map);
+    new SafeTileLayer({ tileSize: TILE_SIZE, keepBuffer: 0 }).addTo(map);
 
     let coordBounds = { minX: 0, maxX: 1, minY: 0, maxY: 1 };
-    const WORLD_W = 48 * TILE_SIZE;
-    const WORLD_H = 48 * TILE_SIZE;
+    const WORLD_W = (MAX_X + 1) * TILE_SIZE;
+    const WORLD_H = (MAX_Y + 1) * TILE_SIZE;
 
     function projectCoords(x, y) {
       const normX = (x - coordBounds.minX) / (coordBounds.maxX - coordBounds.minX || 1);
@@ -157,7 +158,7 @@
           const coords = item.inGameCoordinates;
           if (Array.isArray(coords) && coords.length === 2) {
             const [lat, lng] = projectCoords(coords[0], coords[1]);
-            map.setView([lat, lng], 0);
+            map.setView([lat, lng], -1);
             const m = markers.get(item.id);
             if (m) m.openPopup();
           }
@@ -200,13 +201,13 @@
         select.appendChild(opt);
       });
 
-      map.setView([-0.5 * TILE_SIZE, 21.5 * TILE_SIZE], -1);
+      map.setView([-0.5 * TILE_SIZE, 21.5 * TILE_SIZE], -2);
       updateProgress();
       renderList();
     }
 
     document.getElementById("centerTilesBtn").addEventListener("click", () => {
-      map.setView([-0.5 * TILE_SIZE, 21.5 * TILE_SIZE], -1);
+      map.setView([-0.5 * TILE_SIZE, 21.5 * TILE_SIZE], -2);
     });
 
     document.getElementById("search").addEventListener("input", renderList);
