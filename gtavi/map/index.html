@@ -45,27 +45,25 @@
     let allItems = [];
     let markers = new Map();
 
-const map = L.map("map", {
-  crs: L.CRS.Simple,
-  minZoom: 0,
-  maxZoom: 6
-});
+    const map = L.map("map", {
+      crs: L.CRS.Simple,
+      minZoom: 0,
+      maxZoom: 6
+    });
 
-const CommaTileLayer = L.TileLayer.extend({
-  getTileUrl: function(coords) {
-    if (coords.z !== 5) {
-      return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
-    }
-    return `./tiles/5,${coords.x},${coords.y}.jpg`;
-  }
-});
+    const CommaTileLayer = L.TileLayer.extend({
+      getTileUrl: function(coords) {
+        if (coords.z !== 5) {
+          return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+        }
+        return `./tiles/5,${coords.x},${coords.y}.jpg`;
+      }
+    });
 
-new CommaTileLayer("", {
-  tileSize: 256,
-  noWrap: true
-}).addTo(map);
-
-    map.setView([4000, 4000], 2);
+    new CommaTileLayer("", {
+      tileSize: 256,
+      noWrap: true
+    }).addTo(map);
 
     function saveFound() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...found]));
@@ -118,7 +116,7 @@ new CommaTileLayer("", {
         div.addEventListener("click", () => {
           const coords = item.inGameCoordinates;
           if (Array.isArray(coords) && coords.length === 2) {
-            map.setView([coords[1], coords[0]], 4);
+            map.setView([coords[1], coords[0]], 5);
             const m = markers.get(item.id);
             if (m) m.openPopup();
           }
@@ -149,6 +147,11 @@ new CommaTileLayer("", {
         opt.textContent = t;
         select.appendChild(opt);
       });
+
+      const group = L.featureGroup([...markers.values()]);
+      if (group.getLayers().length > 0) {
+        map.fitBounds(group.getBounds().pad(0.1));
+      }
 
       updateProgress();
       renderList();
