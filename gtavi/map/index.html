@@ -55,25 +55,21 @@
 
     const map = L.map("map", {
       crs: L.CRS.Simple,
-      minZoom: -4,
-      maxZoom: 2
+      minZoom: 0,
+      maxZoom: 6
     });
 
     const CommaTileLayer = L.TileLayer.extend({
       getTileUrl: function(coords) {
-        // در CRS.Simple محور y به سمت بالا مثبت است؛ برای هم‌خوانی با فایل‌های 5,x,y.jpg از -coords.y استفاده می‌کنیم
-        const tx = coords.x;
-        const ty = -coords.y;
-        if (tx < 0 || ty < 0 || tx > 128 || ty > 128) {
-          return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
-        }
-        return `./tiles/5,${tx},${ty}.jpg`;
+        return `./tiles/5,${coords.x},${coords.y}.jpg`;
       }
     });
 
     const tileLayer = new CommaTileLayer("", {
       tileSize: TILE_SIZE,
-      noWrap: true
+      noWrap: true,
+      minNativeZoom: 5,
+      maxNativeZoom: 5
     });
 
     tileLayer.on("tileload", () => {
@@ -153,7 +149,7 @@
           const coords = item.inGameCoordinates;
           if (Array.isArray(coords) && coords.length === 2) {
             const [lat, lng] = projectCoords(coords[0], coords[1]);
-            map.setView([lat, lng], -1);
+            map.setView([lat, lng], 5);
             const m = markers.get(item.id);
             if (m) m.openPopup();
           }
@@ -196,13 +192,13 @@
         select.appendChild(opt);
       });
 
-      map.setView([-16 * TILE_SIZE, 24 * TILE_SIZE], -2);
+      map.setView([-16 * TILE_SIZE, 24 * TILE_SIZE], 5);
       updateProgress();
       renderList();
     }
 
     document.getElementById("centerTilesBtn").addEventListener("click", () => {
-      map.setView([-16 * TILE_SIZE, 24 * TILE_SIZE], -2);
+      map.setView([-16 * TILE_SIZE, 24 * TILE_SIZE], 5);
     });
 
     document.getElementById("search").addEventListener("input", renderList);
