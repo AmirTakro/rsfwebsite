@@ -45,25 +45,25 @@
     let allItems = [];
     let markers = new Map();
 
-    const map = L.map("map", {
-      crs: L.CRS.Simple,
-      minZoom: 3,
-      maxZoom: 6
-    });
+const map = L.map("map", {
+  crs: L.CRS.Simple,
+  minZoom: 0,
+  maxZoom: 6
+});
 
-    const CommaTileLayer = L.TileLayer.extend({
-      getTileUrl: function(coords) {
-		if (coords.z !== 5 || coords.x < 0 || coords.y < 0) {
-			return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
-		}
-        return `./tiles/5,${coords.x},${coords.y}.jpg`;
-      }
-    });
+const CommaTileLayer = L.TileLayer.extend({
+  getTileUrl: function(coords) {
+    if (coords.z !== 5) {
+      return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+    }
+    return `./tiles/5,${coords.x},${coords.y}.jpg`;
+  }
+});
 
-    new CommaTileLayer("", {
-      tileSize: 256,
-      noWrap: true
-    }).addTo(map);
+new CommaTileLayer("", {
+  tileSize: 256,
+  noWrap: true
+}).addTo(map);
 
     map.setView([4000, 4000], 2);
 
