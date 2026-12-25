@@ -45,15 +45,25 @@
     let allItems = [];
     let markers = new Map();
 
+    // محدوده فرضی شبکه تایل‌ها (قابل تنظیم بر اساس فایل‌های موجود در tiles)
+    const TILE_SIZE = 256;
+    const MAX_X_TILE = 40;
+    const MAX_Y_TILE = 40;
+    const MAP_WIDTH = MAX_X_TILE * TILE_SIZE;
+    const MAP_HEIGHT = MAX_Y_TILE * TILE_SIZE;
+    const mapBounds = [[0, 0], [MAP_HEIGHT, MAP_WIDTH]];
+
     const map = L.map("map", {
       crs: L.CRS.Simple,
-      minZoom: 0,
-      maxZoom: 6
+      minZoom: -2,
+      maxZoom: 2,
+      maxBounds: mapBounds,
+      maxBoundsViscosity: 0.8
     });
 
     const CommaTileLayer = L.TileLayer.extend({
       getTileUrl: function(coords) {
-        if (coords.z !== 5) {
+        if (coords.x < 0 || coords.y < 0 || coords.x > MAX_X_TILE || coords.y > MAX_Y_TILE) {
           return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
         }
         return `./tiles/5,${coords.x},${coords.y}.jpg`;
@@ -61,9 +71,20 @@
     });
 
     new CommaTileLayer("", {
-      tileSize: 256,
-      noWrap: true
+      tileSize: TILE_SIZE,
+      noWrap: true,
+      bounds: mapBounds
     }).addTo(map);
+
+    let coordBounds = { minX: 0, maxX: 1, minY: 0, maxY: 1 };
+
+    function projectCoords(x, y) {
+      const normX = (x - coordBounds.minX) / (coordBounds.maxX - coordBounds.minX || 1);
+      const normY = (y - coordBounds.minY) / (coordBounds.maxY - coordBounds.minY || 1);
+      const px = normX * MAP_WIDTH;
+      const py = (1 - normY) * MAP_HEIGHT;
+      return [py, px];
+    }
 
     function saveFound() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...found]));
@@ -116,7 +137,8 @@
         div.addEventListener("click", () => {
           const coords = item.inGameCoordinates;
           if (Array.isArray(coords) && coords.length === 2) {
-            map.setView([coords[1], coords[0]], 5);
+            const [lat, lng] = projectCoords(coords[0], coords[1]);
+            map.setView([lat, lng], 0);
             const m = markers.get(item.id);
             if (m) m.openPopup();
           }
@@ -131,11 +153,22 @@
       const json = await res.json();
       allItems = (json.landmarks || []).filter(x => Array.isArray(x.inGameCoordinates) && x.inGameCoordinates.length === 2);
 
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      allItems.forEach(item => {
+        const [x, y] = item.inGameCoordinates;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      });
+      coordBounds = { minX, maxX, minY, maxY };
+
       const tagSet = new Set();
       allItems.forEach(item => {
         (item.tags || []).forEach(t => tagSet.add(t));
         const [x, y] = item.inGameCoordinates;
-        const marker = L.circleMarker([y, x], { radius: 5 }).addTo(map);
+        const [lat, lng] = projectCoords(x, y);
+        const marker = L.circleMarker([lat, lng], { radius: 4 }).addTo(map);
         marker.bindPopup(`<b>${item.id}</b><br>${item.inGameAddress || ""}`);
         markers.set(item.id, marker);
       });
@@ -148,11 +181,7 @@
         select.appendChild(opt);
       });
 
-      const group = L.featureGroup([...markers.values()]);
-      if (group.getLayers().length > 0) {
-        map.fitBounds(group.getBounds().pad(0.1));
-      }
-
+      map.fitBounds(mapBounds);
       updateProgress();
       renderList();
     }
