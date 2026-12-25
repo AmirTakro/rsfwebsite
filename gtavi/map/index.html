@@ -52,24 +52,32 @@
     let errCount = 0;
 
     const TILE_SIZE = 256;
+    const MAX_TILE = 128;
 
     const map = L.map("map", {
       crs: L.CRS.Simple,
-      minZoom: 0,
-      maxZoom: 6
+      minZoom: -3,
+      maxZoom: 3,
+      maxBounds: [[-MAX_TILE * TILE_SIZE, -16], [16, MAX_TILE * TILE_SIZE]],
+      maxBoundsViscosity: 1.0
     });
 
     const CommaTileLayer = L.TileLayer.extend({
       getTileUrl: function(coords) {
-        return `./tiles/5,${coords.x},${coords.y}.jpg`;
+        const tx = coords.x;
+        const ty = -coords.y;
+        if (tx < 0 || ty < 0 || tx > MAX_TILE || ty > MAX_TILE) {
+          return "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+        }
+        return `./tiles/5,${tx},${ty}.jpg`;
       }
     });
 
     const tileLayer = new CommaTileLayer("", {
       tileSize: TILE_SIZE,
       noWrap: true,
-      minNativeZoom: 5,
-      maxNativeZoom: 5
+      keepBuffer: 1,
+      updateWhenZooming: false
     });
 
     tileLayer.on("tileload", () => {
@@ -86,8 +94,8 @@
     tileLayer.addTo(map);
 
     let coordBounds = { minX: 0, maxX: 1, minY: 0, maxY: 1 };
-    const WORLD_W = 64 * TILE_SIZE;
-    const WORLD_H = 64 * TILE_SIZE;
+    const WORLD_W = 48 * TILE_SIZE;
+    const WORLD_H = 48 * TILE_SIZE;
 
     function projectCoords(x, y) {
       const normX = (x - coordBounds.minX) / (coordBounds.maxX - coordBounds.minX || 1);
@@ -149,7 +157,7 @@
           const coords = item.inGameCoordinates;
           if (Array.isArray(coords) && coords.length === 2) {
             const [lat, lng] = projectCoords(coords[0], coords[1]);
-            map.setView([lat, lng], 5);
+            map.setView([lat, lng], 0);
             const m = markers.get(item.id);
             if (m) m.openPopup();
           }
@@ -192,13 +200,13 @@
         select.appendChild(opt);
       });
 
-      map.setView([-16 * TILE_SIZE, 24 * TILE_SIZE], 5);
+      map.setView([-0.5 * TILE_SIZE, 21.5 * TILE_SIZE], -1);
       updateProgress();
       renderList();
     }
 
     document.getElementById("centerTilesBtn").addEventListener("click", () => {
-      map.setView([-16 * TILE_SIZE, 24 * TILE_SIZE], 5);
+      map.setView([-0.5 * TILE_SIZE, 21.5 * TILE_SIZE], -1);
     });
 
     document.getElementById("search").addEventListener("input", renderList);
