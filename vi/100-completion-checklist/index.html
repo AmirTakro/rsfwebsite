@@ -306,6 +306,7 @@
             text-decoration: none;
             border-radius: 50px;
             font-weight: bold;
+            direction: ltr;
         }
 
         footer {
@@ -327,6 +328,7 @@
             margin: 0;
             font-size: 0.9rem;
             color: var(--text-color);
+            direction: ltr;
         }
 
         @media (max-width: 768px) {
@@ -362,10 +364,10 @@
         </div>
 
         <div class="toolbar">
-            <button type="button" class="btn primary" id="exportBtn">خروجی JSON</button>
-            <button type="button" class="btn" id="importBtn">ورودی JSON</button>
+            <button type="button" class="btn primary" id="exportBtn">ذخیره پیشرفت</button>
+            <button type="button" class="btn" id="importBtn">بازیابی پیشرفت</button>
             <input type="file" id="importFile" accept=".json,application/json" hidden>
-            <button type="button" class="btn" id="resetBtn">ریست</button>
+            <button type="button" class="btn" id="resetBtn">پاک کردن همه تیک‌ها</button>
         </div>
         <div class="status" id="statusMsg"></div>
 
@@ -462,7 +464,7 @@
                     { id: 'drone_42_42', title: '۴۲ تا از ۴۲ Drone Time Trials (تایم‌تریال درون) کامل شده (۱ درصد)', kinds: ['event'] },
                     { id: 'stunts_300_397', title: '۳۰۰ تا از ۳۹۷ Stunts (استانت) کامل شده (۱ درصد)', kinds: ['other'] },
                     { id: 'challenges_70_80', title: '۷۰ تا از ۸۰ Challenges (چالش) کامل شده (۱ درصد)', kinds: ['event', 'other'] },
-                    { id: 'bret_15_15', title: '۱۵ تا از ۱۵ Bret's Target Decks (دک هدف برت) (۱ درصد)', kinds: ['kittylab', 'other'] }
+                    { id: 'bret_15_15', title: '۱۵ تا از ۱۵ Bret\'s Target Decks (دک هدف برت) (۱ درصد)', kinds: ['kittylab', 'other'] }
                 ]
             },
             {
@@ -628,7 +630,7 @@
             a.download = 'gta6-100-progress.json';
             a.click();
             URL.revokeObjectURL(url);
-            statusMsg.textContent = 'فایل JSON ذخیره شد.';
+            statusMsg.textContent = 'فایل پیشرفت ذخیره شد.';
         });
 
         const importFile = document.getElementById('importFile');
@@ -643,9 +645,9 @@
                 checked = new Set(list.filter(x => typeof x === 'string'));
                 saveChecked();
                 render();
-                statusMsg.textContent = `${checked.size} مورد ایمپورت شد.`;
+                statusMsg.textContent = `${checked.size} مورد با موفقیت بازیابی شد.`;
             } catch {
-                statusMsg.textContent = 'فایل JSON نامعتبر است.';
+                statusMsg.textContent = 'فایل انتخاب‌شده معتبر نیست.';
             } finally {
                 importFile.value = '';
             }
@@ -655,7 +657,7 @@
             checked.clear();
             saveChecked();
             render();
-            statusMsg.textContent = 'همه تیک‌ها ریست شدند.';
+            statusMsg.textContent = 'همه تیک‌ها پاک شدند.';
         });
 
         const themeBtn = document.getElementById('themeBtn');
