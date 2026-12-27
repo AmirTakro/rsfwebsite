@@ -384,30 +384,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'rsf_gta6_100_v3';
-        const MAP_ORIGIN = 'https://map.rockstarfans.com/';
-
-        const ALL_KINDS = [
-            'default', 'bottle', 'clothing', 'doubloon', 'easteregg', 'event',
-            'fishing', 'gang', 'hunting', 'kittylab', 'loot', 'meteorite',
-            'mural', 'other', 'package', 'safe', 'scoop', 'streetart', 'towatm', 'watch'
-        ];
-
-        function buildMapUrl(includeKinds = []) {
-            if (!includeKinds.length) {
-                return MAP_ORIGIN;
-            }
-            const set = new Set(includeKinds);
-            const kindsParam = ALL_KINDS
-                .map(k => (set.has(k) ? k : `-${k}`))
-                .join(',');
-            const params = new URLSearchParams({
-                kinds: kindsParam,
-                labels: '0',
-                hidefound: '1'
-            });
-            return `${MAP_ORIGIN}?${params.toString()}`;
-        }
+        const STORAGE_KEY = 'rsf_gta6_100_v4';
 
         const DATA = [
             {
@@ -415,11 +392,11 @@
                 title: 'بخش داستانی',
                 weight: 50,
                 items: [
-                    { id: 'ch_1', title: 'چپتر اول', kinds: ['default'] },
-                    { id: 'ch_2', title: 'چپتر دوم', kinds: ['default'] },
-                    { id: 'ch_3', title: 'چپتر سوم', kinds: ['default'] },
-                    { id: 'ch_4', title: 'چپتر چهارم', kinds: ['default'] },
-                    { id: 'ch_5', title: 'چپتر پنجم', kinds: ['default'] }
+                    { id: 'ch_1', title: 'چپتر اول' },
+                    { id: 'ch_2', title: 'چپتر دوم' },
+                    { id: 'ch_3', title: 'چپتر سوم' },
+                    { id: 'ch_4', title: 'چپتر چهارم' },
+                    { id: 'ch_5', title: 'چپتر پنجم' }
                 ]
             },
             {
@@ -427,17 +404,37 @@
                 title: 'تسک‌ها',
                 weight: 27,
                 items: [
-                    { id: 'opt_tasks_100', title: '۱۰۰ اپشنال تسک', kinds: ['event', 'other'] },
-                    { id: 'gang_ops_39', title: '۳۹ تا Gang Operation', kinds: ['gang'] },
-                    { id: 'banks_22', title: '۲۲ تا سرقت کامل از بانک‌ها', kinds: ['safe', 'loot'] },
-                    { id: 'payday_7', title: '۷ تا سرقت کامل از Payday Loan', kinds: ['safe', 'loot'] },
-                    { id: 'smash_34_35', title: '۳۴ از ۳۵ تا Smash N Grabs به صورت کامل', kinds: ['loot', 'towatm'] },
-                    { id: 'stickups_50_91', title: '۵۰ تا از ۹۱ Stick Ups ها به صورت کامل', kinds: ['loot', 'event'] },
-                    { id: 'narcotics_100k', title: 'به ارزش ۱۰۰،۰۰۰ دلار Narcotics (مواد) تحویل دادن', kinds: ['package'] },
-                    { id: 'jewelry_100k', title: 'به ارزش ۱۰۰،۰۰۰ دلار Jewelry (جواهر) تحویل دادن', kinds: ['loot', 'watch'] },
-                    { id: 'marked_250k', title: 'به ارزش ۲۵۰،۰۰۰ دلار Marked Bill (پول نشان شده) تحویل دادن', kinds: ['loot', 'safe'] },
-                    { id: 'vaults_8', title: '۸ تا از ۸ گاو صندوق اصلی بانک را زدن', kinds: ['safe'] },
-                    { id: 'vehicles_200k', title: 'به ارزش ۲۰۰،۰۰۰ دلار Vehicles (وسایل نقلیه) تحویل دادن', kinds: ['towatm', 'other'] }
+                    { id: 'opt_tasks_100', title: '۱۰۰ اپشنال تسک' },
+                    {
+                        id: 'gang_ops_39',
+                        title: '۳۹ تا Gang Operation',
+                        mapUrl: 'https://map.rockstarfans.com/?kinds=gang&labels=0&hidefound=1&view=1.44%2F345.1%2F483.3'
+                    },
+                    {
+                        id: 'banks_22',
+                        title: '۲۲ تا سرقت کامل از بانک‌ها',
+                        mapUrl: 'https://map.rockstarfans.com/?kinds=bank&labels=0&hidefound=1&view=1.44%2F345.1%2F483.3'
+                    },
+                    {
+                        id: 'payday_7',
+                        title: '۷ تا سرقت کامل از Payday Loan',
+                        mapUrl: 'https://map.rockstarfans.com/?kinds=payday&labels=0&hidefound=1&view=1.44%2F345.1%2F483.3'
+                    },
+                    {
+                        id: 'smash_34_35',
+                        title: '۳۴ از ۳۵ تا Smash N Grabs به صورت کامل',
+                        mapUrl: 'https://map.rockstarfans.com/?kinds=smash&labels=0&hidefound=1&view=1.44%2F345.1%2F483.3'
+                    },
+                    {
+                        id: 'stickups_50_91',
+                        title: '۵۰ تا از ۹۱ Stick Ups ها به صورت کامل',
+                        mapUrl: 'https://map.rockstarfans.com/?kinds=store&labels=0&hidefound=1&view=1.44%2F345.1%2F483.3'
+                    },
+                    { id: 'narcotics_100k', title: 'به ارزش ۱۰۰،۰۰۰ دلار Narcotics (مواد) تحویل دادن' },
+                    { id: 'jewelry_100k', title: 'به ارزش ۱۰۰،۰۰۰ دلار Jewelry (جواهر) تحویل دادن' },
+                    { id: 'marked_250k', title: 'به ارزش ۲۵۰،۰۰۰ دلار Marked Bill (پول نشان شده) تحویل دادن' },
+                    { id: 'vaults_8', title: '۸ تا از ۸ گاو صندوق اصلی بانک را زدن' },
+                    { id: 'vehicles_200k', title: 'به ارزش ۲۰۰،۰۰۰ دلار Vehicles (وسایل نقلیه) تحویل دادن' }
                 ]
             },
             {
@@ -445,26 +442,26 @@
                 title: 'اکتشاف و فعالیت‌ها',
                 weight: 20,
                 items: [
-                    { id: 'kenton_5_7', title: '۵ تا از ۷ ست Kenton Sets (ست‌های کنتون) کامل شده (۱ درصد)', kinds: ['clothing', 'other'] },
-                    { id: 'cards_15_18', title: '۱۵ تا از ۱۸ ست Collectible Card Sets (ست کارت کلکسیونی) پیدا شده (۱ درصد)', kinds: ['package', 'other'] },
-                    { id: 'waink_100', title: '۱۰۰ تا WAiNK Locations (لوکیشن‌های WAiNK) اسکن شده (۱ درصد)', kinds: ['default', 'other'] },
-                    { id: 'underwater_33', title: '۳۳ تا از ۳۳ Underwater Discoveries (کشفیات زیر آب) پیدا شده (۱ درصد)', kinds: ['doubloon', 'bottle'] },
-                    { id: 'magazines_30_34', title: '۳۰ تا از ۳۴ Magazines, Books & Comics (مجله، کتاب و کمیک) پیدا شده (۱ درصد)', kinds: ['scoop', 'other'] },
-                    { id: 'meditation_15_18', title: '۱۵ تا از ۱۸ Meditation Spots (جای مدیتیشن) کامل شده (۱ درصد)', kinds: ['other'] },
-                    { id: 'flamingos_100_125', title: '۱۰۰ تا از ۱۲۵ Cocaine Flamingos (فلامینگوی کوکائینی) نابود شده (۱ درصد)', kinds: ['easteregg', 'package'] },
-                    { id: 'playlists_2_2', title: '۲ تا از ۲ Unique Playlists (پلی‌لیست منحصربه‌فرد) کامل شده (۱ درصد)', kinds: ['other'] },
-                    { id: 'styles_70_79', title: '۷۰ تا از ۷۹ Discovered Styles (استایل کشف شده) (۱ درصد)', kinds: ['clothing', 'mural', 'streetart'] },
-                    { id: 'races_30_40', title: '۳۰ تا از ۴۰ Unique Races (مسابقه منحصربه‌فرد) برده شده (۱ درصد)', kinds: ['event'] },
-                    { id: 'race_gold_10_13', title: '۱۰ تا از ۱۳ Race Challenge Gold Medals (مدال طلای چالش مسابقه) (۱ درصد)', kinds: ['event'] },
-                    { id: 'range_gold_42_42', title: '۴۲ تا از ۴۲ Shooting Range Gold Medals (مدال طلای میدان تیر) (۱ درصد)', kinds: ['event'] },
-                    { id: 'videogames_4_4', title: '۴ تا از ۴ Video Games (بازی ویدیویی) انجام شده (۱ درصد)', kinds: ['other'] },
-                    { id: 'pool_5_7', title: '۵ تا از ۷ Pool Opponents (حریف بیلیارد) شکست داده شده (۱ درصد)', kinds: ['event'] },
-                    { id: 'golf_2_3', title: '۲ تا از ۳ Mini Golf Locations (لوکیشن مینی‌گلف) بازی شده (۱ درصد)', kinds: ['event'] },
-                    { id: 'hoops_90_100', title: '۹۰ تا از ۱۰۰ Basketball Hoops (سبد بسکتبال) (۱ درصد)', kinds: ['other'] },
-                    { id: 'drone_42_42', title: '۴۲ تا از ۴۲ Drone Time Trials (تایم‌تریال درون) کامل شده (۱ درصد)', kinds: ['event'] },
-                    { id: 'stunts_300_397', title: '۳۰۰ تا از ۳۹۷ Stunts (استانت) کامل شده (۱ درصد)', kinds: ['other'] },
-                    { id: 'challenges_70_80', title: '۷۰ تا از ۸۰ Challenges (چالش) کامل شده (۱ درصد)', kinds: ['event', 'other'] },
-                    { id: 'bret_15_15', title: '۱۵ تا از ۱۵ Bret\'s Target Decks (دک هدف برت) (۱ درصد)', kinds: ['kittylab', 'other'] }
+                    { id: 'kenton_5_7', title: '۵ تا از ۷ ست Kenton Sets (ست‌های کنتون) کامل شده (۱ درصد)' },
+                    { id: 'cards_15_18', title: '۱۵ تا از ۱۸ ست Collectible Card Sets (ست کارت کلکسیونی) پیدا شده (۱ درصد)' },
+                    { id: 'waink_100', title: '۱۰۰ تا WAiNK Locations (لوکیشن‌های WAiNK) اسکن شده (۱ درصد)' },
+                    { id: 'underwater_33', title: '۳۳ تا از ۳۳ Underwater Discoveries (کشفیات زیر آب) پیدا شده (۱ درصد)' },
+                    { id: 'magazines_30_34', title: '۳۰ تا از ۳۴ Magazines, Books & Comics (مجله، کتاب و کمیک) پیدا شده (۱ درصد)' },
+                    { id: 'meditation_15_18', title: '۱۵ تا از ۱۸ Meditation Spots (جای مدیتیشن) کامل شده (۱ درصد)' },
+                    { id: 'flamingos_100_125', title: '۱۰۰ تا از ۱۲۵ Cocaine Flamingos (فلامینگوی کوکائینی) نابود شده (۱ درصد)' },
+                    { id: 'playlists_2_2', title: '۲ تا از ۲ Unique Playlists (پلی‌لیست منحصربه‌فرد) کامل شده (۱ درصد)' },
+                    { id: 'styles_70_79', title: '۷۰ تا از ۷۹ Discovered Styles (استایل کشف شده) (۱ درصد)' },
+                    { id: 'races_30_40', title: '۳۰ تا از ۴۰ Unique Races (مسابقه منحصربه‌فرد) برده شده (۱ درصد)' },
+                    { id: 'race_gold_10_13', title: '۱۰ تا از ۱۳ Race Challenge Gold Medals (مدال طلای چالش مسابقه) (۱ درصد)' },
+                    { id: 'range_gold_42_42', title: '۴۲ تا از ۴۲ Shooting Range Gold Medals (مدال طلای میدان تیر) (۱ درصد)' },
+                    { id: 'videogames_4_4', title: '۴ تا از ۴ Video Games (بازی ویدیویی) انجام شده (۱ درصد)' },
+                    { id: 'pool_5_7', title: '۵ تا از ۷ Pool Opponents (حریف بیلیارد) شکست داده شده (۱ درصد)' },
+                    { id: 'golf_2_3', title: '۲ تا از ۳ Mini Golf Locations (لوکیشن مینی‌گلف) بازی شده (۱ درصد)' },
+                    { id: 'hoops_90_100', title: '۹۰ تا از ۱۰۰ Basketball Hoops (سبد بسکتبال) (۱ درصد)' },
+                    { id: 'drone_42_42', title: '۴۲ تا از ۴۲ Drone Time Trials (تایم‌تریال درون) کامل شده (۱ درصد)' },
+                    { id: 'stunts_300_397', title: '۳۰۰ تا از ۳۹۷ Stunts (استانت) کامل شده (۱ درصد)' },
+                    { id: 'challenges_70_80', title: '۷۰ تا از ۸۰ Challenges (چالش) کامل شده (۱ درصد)' },
+                    { id: 'bret_15_15', title: '۱۵ تا از ۱۵ Bret\'s Target Decks (دک هدف برت) (۱ درصد)' }
                 ]
             },
             {
@@ -472,9 +469,9 @@
                 title: 'کشفیات',
                 weight: 3,
                 items: [
-                    { id: 'base_vehicles_200_277', title: '۲۰۰ تا از ۲۷۷ Base Model Vehicles (وسیله نقلیه مدل پایه) اسکن شده (۱ درصد)', kinds: ['towatm', 'other'] },
-                    { id: 'weapons_50_66', title: '۵۰ تا از ۶۶ Standard Issue Weapons (سلاح استاندارد) پیدا شده (۱ درصد)', kinds: ['loot', 'other'] },
-                    { id: 'animals_100_255', title: '۱۰۰ تا از ۲۵۵ Animals (حیوان) مطالعه شده (۱ درصد)', kinds: ['hunting', 'fishing'] }
+                    { id: 'base_vehicles_200_277', title: '۲۰۰ تا از ۲۷۷ Base Model Vehicles (وسیله نقلیه مدل پایه) اسکن شده (۱ درصد)' },
+                    { id: 'weapons_50_66', title: '۵۰ تا از ۶۶ Standard Issue Weapons (سلاح استاندارد) پیدا شده (۱ درصد)' },
+                    { id: 'animals_100_255', title: '۱۰۰ تا از ۲۵۵ Animals (حیوان) مطالعه شده (۱ درصد)' }
                 ]
             }
         ];
@@ -581,16 +578,19 @@
                     });
 
                     lbl.append(cb, document.createTextNode(item.title));
+                    row.append(lbl);
 
-                    const link = document.createElement('a');
-                    link.className = 'map-link';
-                    link.href = item.mapUrl || buildMapUrl(item.kinds || []);
-                    link.target = '_blank';
-                    link.rel = 'noopener';
-                    link.textContent = 'مشاهده در نقشه';
+                    if (item.mapUrl) {
+                        const link = document.createElement('a');
+                        link.className = 'map-link';
+                        link.href = item.mapUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        link.textContent = 'مشاهده در نقشه';
+                        row.append(link);
+                    }
 
-                    row.append(lbl, link);
-                    body.appendChild(row);
+                    body.append(row);
                 });
 
                 card.append(head, body);
