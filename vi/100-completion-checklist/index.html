@@ -16,6 +16,14 @@
             font-display: swap;
         }
 
+        @font-face {
+            font-family: 'VazirmatnExtraBold';
+            src: url('https://rockstarfans.com/fonts/vazirmatn/Vazirmatn-ExtraBold.woff2') format('woff2');
+            font-weight: 800;
+            font-style: normal;
+            font-display: swap;
+        }
+
         :root[data-theme="light"] {
             --bg-overlay: rgba(10, 10, 10, 0.2);
             --wrapper-bg: rgba(255, 255, 255, 0.92);
@@ -293,6 +301,78 @@
             font-size: 0.9rem;
         }
 
+        .cert-section {
+            background: var(--section-bg);
+            border: 1px solid rgba(255, 0, 234, 0.35);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .cert-section h3 {
+            margin: 0 0 8px;
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+
+        .cert-section p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .cert-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .cert-input {
+            flex: 1 1 240px;
+            max-width: 340px;
+            background: var(--item-bg);
+            color: var(--text-color);
+            border: 1px solid rgba(255, 0, 234, 0.4);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .cert-input:focus {
+            border-color: var(--border-neon);
+        }
+
+        .cert-preview-wrap {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .cert-preview-wrap.visible {
+            display: flex;
+        }
+
+        #certCanvas {
+            width: 100%;
+            max-width: 480px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid rgba(255, 0, 234, 0.25);
+        }
+
+        .cert-status {
+            color: var(--muted);
+            font-size: 0.88rem;
+            min-height: 20px;
+        }
+
         #telegram {
             text-align: center;
             margin: 2.2rem 0 1rem;
@@ -372,6 +452,20 @@
         <div class="status" id="statusMsg"></div>
 
         <div id="root"></div>
+
+        <section class="cert-section" id="certificateSection">
+            <h3>وقتی بازی رو ۱۰۰ درصد کردی بیا اینجا!</h3>
+            <p>اسمت رو وارد کن تا کارت افتخار ۱۰۰ درصد کردن GTA VI برات ساخته بشه و بتونی دانلودش کنی.</p>
+            <div class="cert-controls">
+                <input type="text" id="playerNameInput" class="cert-input" placeholder="نام یا گیمرتگ خودت رو وارد کن..." maxlength="28">
+                <button type="button" class="btn primary" id="generateCertBtn">ساخت کارت</button>
+            </div>
+            <div class="cert-status" id="certStatus"></div>
+            <div class="cert-preview-wrap" id="certPreviewWrap">
+                <canvas id="certCanvas" width="1200" height="1200"></canvas>
+                <button type="button" class="btn primary" id="downloadCertBtn">دانلود عکس (PNG)</button>
+            </div>
+        </section>
 
         <section id="telegram">
             <a href="https://t.me/rockstarfans" target="_blank" rel="noopener">@RockstarFans on Telegram</a>
@@ -617,7 +711,143 @@
                 secCb.addEventListener('change', () => {
                     ids.forEach(id => (secCb.checked ? checked.add(id) : checked.delete(id)));
                     saveChecked();
-                    render();
+                    // --- 100% Certificate Generator ---
+        const CERT_BG_URL = 'https://rockstarfans.com/img/vi/100back.png';
+        const CERT_HEART_URL = 'https://rockstarfans.com/img/vi/heart.png';
+        const CERT_FONT = "'VazirmatnExtraBold', 'Vazirmatn', sans-serif";
+
+        const playerNameInput = document.getElementById('playerNameInput');
+        const generateCertBtn = document.getElementById('generateCertBtn');
+        const downloadCertBtn = document.getElementById('downloadCertBtn');
+        const certPreviewWrap = document.getElementById('certPreviewWrap');
+        const certCanvas = document.getElementById('certCanvas');
+        const certStatus = document.getElementById('certStatus');
+        const certCtx = certCanvas.getContext('2d');
+
+        function loadImage(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('load failed: ' + url));
+                img.src = url;
+            });
+        }
+
+        async function drawCertificate(rawName) {
+            const name = rawName.trim();
+            if (!name) {
+                certStatus.textContent = 'اول اسمت رو وارد کن.';
+                return;
+            }
+            certStatus.textContent = 'در حال ساخت کارت...';
+            try {
+                if (document.fonts && document.fonts.load) {
+                    await document.fonts.load(`800 52px ${CERT_FONT}`);
+                    await document.fonts.ready;
+                }
+                const [bgImg, heartImg] = await Promise.all([
+                    loadImage(CERT_BG_URL),
+                    loadImage(CERT_HEART_URL)
+                ]);
+
+                const W = 1200;
+                const H = 1200;
+                certCanvas.width = W;
+                certCanvas.height = H;
+                certCtx.clearRect(0, 0, W, H);
+                certCtx.drawImage(bgImg, 0, 0, W, H);
+
+                // Subtle shadow for readability on bright purple glow
+                certCtx.save();
+                certCtx.fillStyle = '#ffffff';
+                certCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+                certCtx.shadowBlur = 14;
+                certCtx.shadowOffsetX = 0;
+                certCtx.shadowOffsetY = 3;
+
+                const rightMargin = W - 56; // 1144
+                const line1Y = 1042;
+                const line2Y = 1122;
+                const maxLineWidth = 1080;
+
+                // --- Line 2: موفق شدی GTAVI رو کامل کنی! ---
+                certCtx.font = `800 48px ${CERT_FONT}`;
+                certCtx.direction = 'rtl';
+                certCtx.textAlign = 'right';
+                certCtx.textBaseline = 'middle';
+                certCtx.fillText('موفق شدی GTAVI رو کامل کنی!', rightMargin, line2Y);
+
+                // --- Line 1: تبریک {name} عزیز [heart] ---
+                let fontSize = 48;
+                const prefix = 'تبریک ';
+                const suffix = ' عزیز ';
+                const heartSize = 48;
+                const heartGap = 8;
+
+                const measureLine1 = (size) => {
+                    certCtx.font = `800 ${size}px ${CERT_FONT}`;
+                    const pW = certCtx.measureText(prefix).width;
+                    const nW = certCtx.measureText(name).width;
+                    const sW = certCtx.measureText(suffix).width;
+                    return { pW, nW, sW, total: pW + nW + sW + heartGap + heartSize };
+                };
+
+                let dims = measureLine1(fontSize);
+                while (dims.total > maxLineWidth && fontSize > 28) {
+                    fontSize -= 2;
+                    dims = measureLine1(fontSize);
+                }
+
+                // Draw from right to left explicitly so Persian + English names never scramble
+                let cursorX = rightMargin;
+                certCtx.font = `800 ${fontSize}px ${CERT_FONT}`;
+                certCtx.textAlign = 'right';
+                certCtx.direction = 'rtl';
+
+                certCtx.fillText(prefix, cursorX, line1Y);
+                cursorX -= dims.pW;
+
+                // Detect if name is primarily Latin/English
+                const isLatin = /^[A-Za-z0-9_.\- ]+$/.test(name);
+                certCtx.direction = isLatin ? 'ltr' : 'rtl';
+                certCtx.textAlign = 'right';
+                certCtx.fillText(name, cursorX, line1Y);
+                cursorX -= dims.nW;
+
+                certCtx.direction = 'rtl';
+                certCtx.textAlign = 'right';
+                certCtx.fillText(suffix, cursorX, line1Y);
+                cursorX -= dims.sW + heartGap;
+
+                // Draw heart image to the left of text
+                certCtx.shadowBlur = 8;
+                const scaledHeart = Math.round(heartSize * (fontSize / 48));
+                certCtx.drawImage(heartImg, cursorX - scaledHeart, line1Y - scaledHeart / 2 - 2, scaledHeart, scaledHeart);
+                certCtx.restore();
+
+                certPreviewWrap.classList.add('visible');
+                certStatus.textContent = 'کارت آماده است! روی دکمه دانلود بزن.';
+            } catch (err) {
+                certStatus.textContent = 'خطا در لود تصویر یا فونت. مطمئن شو آدرس‌ها روی سرور فعال و دسترسی CORS دارن.';
+                console.error(err);
+            }
+        }
+
+        generateCertBtn.addEventListener('click', () => drawCertificate(playerNameInput.value));
+        playerNameInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') drawCertificate(playerNameInput.value);
+        });
+
+        downloadCertBtn.addEventListener('click', () => {
+            const safeName = (playerNameInput.value.trim() || 'player').replace(/[^a-zA-Z0-9؀-ۿ_-]/g, '_');
+            const a = document.createElement('a');
+            a.download = `GTA6-100-${safeName}.png`;
+            a.href = certCanvas.toDataURL('image/png');
+            a.click();
+        });
+
+        render();
                 });
 
                 secLabel.append(secCb, document.createTextNode(`${sec.title} (${sec.weight}٪)`));
